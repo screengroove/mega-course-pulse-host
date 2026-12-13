@@ -9,7 +9,7 @@ const result=join(mkdtempSync(join(tmpdir(),'pulse-smoke-')),'result');
 const child=spawn('node_modules/.bin/tsx',['src/pulse/host.ts'],{cwd:'rig',stdio:'inherit',env:{
   ...process.env,NODE_OPTIONS:'--import='+resolve('ci/smoke-fetch.mjs'),SMOKE_RESULT:result,
   PULSE_PING_KEY:'whsec_'+key.toString('base64'),PULSE_OWNER_CODE:'ci-fixture',
-  PULSE_MODEL:'qwen2.5-coder:3b',PULSE_MODEL_URL:'http://127.0.0.1:12437/v1/chat/completions',PORT:'8793'
+  PULSE_MODEL:'qwen2.5-coder:7b',PULSE_MODEL_URL:'http://127.0.0.1:12437/v1/chat/completions',PORT:'8793'
 }});
 try {
   for(let step=0;step<25;step++) {

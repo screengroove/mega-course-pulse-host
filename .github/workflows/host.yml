@@ -29,11 +29,11 @@ jobs:
       - name: Prepare isolated runner and model
         run: |
           docker run -d --name course-model -p 127.0.0.1:12437:11434 ollama/ollama:latest
-          docker exec course-model ollama pull qwen2.5-coder:3b >/dev/null
+          docker exec course-model ollama pull qwen2.5-coder:7b >/dev/null
           docker build -t mega-rig-test:local -f rig/runner/Dockerfile rig
           npm install -g pnpm@10.14.0
           cd rig && pnpm install --frozen-lockfile
-          curl --fail --silent --show-error --max-time 150 http://127.0.0.1:12437/api/generate -H 'Content-Type: application/json' --data '{"model":"qwen2.5-coder:3b","prompt":"","stream":false,"keep_alive":"40m"}' >/dev/null
+          curl --fail --silent --show-error --max-time 150 http://127.0.0.1:12437/api/generate -H 'Content-Type: application/json' --data '{"model":"qwen2.5-coder:7b","prompt":"","stream":false,"keep_alive":"40m"}' >/dev/null
       - name: Exercise isolated test generation on a synthetic fixture
         if: inputs.mode == 'smoke'
         run: node ci/smoke.mjs
@@ -44,7 +44,7 @@ jobs:
           PULSE_PING_KEY: ${{ secrets.PULSE_PING_KEY }}
           RUNNER_KEY: ${{ secrets.RUNNER_KEY }}
           QUEUE_URL: ${{ vars.QUEUE_URL }}
-          PULSE_MODEL: qwen2.5-coder:3b
+          PULSE_MODEL: qwen2.5-coder:7b
           PULSE_MODEL_URL: http://127.0.0.1:12437/v1/chat/completions
           PORT: '8792'
         run: |
