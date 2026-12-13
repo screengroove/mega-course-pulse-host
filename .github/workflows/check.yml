@@ -1,4 +1,4 @@
-name: Check course queue connectivity
+name: Check course host connectivity
 on: workflow_dispatch
 permissions: {}
 jobs:
@@ -7,13 +7,12 @@ jobs:
     steps:
       - env:
           QUEUE_URL: ${{ vars.QUEUE_URL }}
-          COURSE_QUEUE_KEY: ${{ secrets.RUNNER_KEY }}
         run: |
           python3 - <<'PY'
-          import os,subprocess,pathlib,re
-          for route in ['/.well-known/mega-pulse.json','/next']:
-              args=['curl','-sS','--max-time','12','--header','@-','-w','%{http_code}','-o','/tmp/reply',os.environ['QUEUE_URL']+route]
-              r=subprocess.run(args,input='Authorization: Bearer '+os.environ['COURSE_QUEUE_KEY']+'\n',text=True,capture_output=True)
-              b=pathlib.Path('/tmp/reply').read_text()
-              print(route,r.stdout,len(b),re.findall(r'error code: \d+',b)[:1], 'empty body' if not b else '')
+          import os,subprocess
+          for name,url in [('manifest',os.environ['QUEUE_URL']+'/.well-known/mega-pulse.json'),
+                           ('public course tracker','https://hq.mega.dev/rig/tracker/issues/12')]:
+              result=subprocess.run(['curl','--silent','--show-error','--max-time','12','--proto','=https',
+                                     '-w','%{http_code}','-o','/dev/null',url],capture_output=True,text=True)
+              print(name,'HTTP',result.stdout,'curl',result.returncode)
           PY
