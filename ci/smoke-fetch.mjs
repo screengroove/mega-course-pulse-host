@@ -21,7 +21,7 @@ globalThis.fetch = async (input, options) => {
   if (url === 'https://hq.mega.dev/local-ci-fixture' && options?.method === 'POST') {
     const reply = JSON.parse(options.body);
     if (typeof reply.red !== 'string' || !/expected|assertion/i.test(reply.red)) throw Error('No failing assertion in the test result');
-    writeFileSync(process.env.SMOKE_RESULT,'Observed a failing assertion in the isolated runner.\n',{mode:0o600});
+    writeFileSync(process.env.SMOKE_RESULT,JSON.stringify({path:reply.path,test:reply.test}),{mode:0o600});
     return new Response(null,{status:202});
   }
   throw Error('Unexpected outbound request in synthetic smoke');

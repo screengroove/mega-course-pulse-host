@@ -1,4 +1,4 @@
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
 import {randomBytes,createHmac} from 'node:crypto';
 import {existsSync,mkdtempSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -23,5 +23,6 @@ try {
   const res=await fetch('http://127.0.0.1:8793/',{method:'POST',headers:{'content-type':'application/json','webhook-id':id,
     'webhook-timestamp':ts,'webhook-signature':'v1,'+sig},body});
   if(res.status!==202 || !existsSync(result))throw Error('Synthetic regression check failed, host status '+res.status);
-  console.log(readFileSync(result,'utf8').trim());
+  execFileSync('node_modules/.bin/tsx',[resolve('ci/green-smoke.mts'),result],{cwd:'rig',stdio:'inherit'});
+  console.log('The generated regression test failed on the bug and passed on the corrected fixture.');
 } finally {child.kill('SIGTERM');}
