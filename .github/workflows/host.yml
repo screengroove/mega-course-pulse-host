@@ -1,5 +1,12 @@
 name: Course pulse host
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run the live host or check the test writer with a synthetic fixture
+        type: choice
+        default: serve
+        options: [serve, smoke]
 permissions:
   contents: read
 jobs:
@@ -26,7 +33,11 @@ jobs:
           docker build -t mega-rig-test:local -f rig/runner/Dockerfile rig
           npm install -g pnpm@10.14.0
           cd rig && pnpm install --frozen-lockfile
+      - name: Exercise isolated test generation on a synthetic fixture
+        if: inputs.mode == 'smoke'
+        run: node ci/smoke.mjs
       - name: Serve signed course work
+        if: inputs.mode == 'serve'
         env:
           PULSE_OWNER_CODE: ${{ secrets.PULSE_OWNER_CODE }}
           PULSE_PING_KEY: ${{ secrets.PULSE_PING_KEY }}
