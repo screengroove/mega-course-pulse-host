@@ -33,6 +33,7 @@ jobs:
           docker build -t mega-rig-test:local -f rig/runner/Dockerfile rig
           npm install -g pnpm@10.14.0
           cd rig && pnpm install --frozen-lockfile
+          curl --fail --silent --show-error --max-time 150 http://127.0.0.1:12437/api/generate -H 'Content-Type: application/json' --data '{"model":"qwen2.5-coder:3b","prompt":"","stream":false,"keep_alive":"40m"}' >/dev/null
       - name: Exercise isolated test generation on a synthetic fixture
         if: inputs.mode == 'smoke'
         run: node ci/smoke.mjs
