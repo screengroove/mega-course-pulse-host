@@ -2,7 +2,18 @@ import {writeFileSync} from 'node:fs';
 const normalFetch = globalThis.fetch;
 globalThis.fetch = async (input, options) => {
   const url = String(input);
-  if (url === 'http://127.0.0.1:12437/v1/chat/completions') return normalFetch(input,options);
+  if (url === 'http://127.0.0.1:12437/v1/chat/completions') {
+    const response = await normalFetch(input,options);
+    try {
+      const result = await response.clone().json();
+      const candidate = JSON.parse(result.choices[0].message.content);
+      const test = typeof candidate.test === 'string' ? candidate.test : '';
+      console.log('Synthetic model diagnostics', JSON.stringify({http:response.status,
+        pathPresent:typeof candidate.path==='string',testCharacters:test.length,
+        usesExport:test.includes('ownerOf'),usesVitest:test.includes('vitest'),usesNull:test.includes('null')}));
+    } catch {console.log('Synthetic model response could not be decoded',response.status);}
+    return response;
+  }
   if (url === 'https://hq.mega.dev/rig/tracker/issues/12') return Response.json({
     number:12, state:'open', title:'Digest prints null instead of — for a missing owner',
     body:'The exported ownerOf(value) formatter in src/digest/owner.ts should return the em dash character for a null owner.'
